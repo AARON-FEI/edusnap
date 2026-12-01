@@ -15,11 +15,13 @@ class AddPage extends StatefulWidget {
   const AddPage({
     super.key,
     required this.store,
+    required this.saveDraft,
     this.entry,
     this.recoveredPhoto,
   });
 
   final JournalStore store;
+  final Future<JournalEntry> Function(JournalDraft) saveDraft;
   final JournalEntry? entry;
   final Uint8List? recoveredPhoto;
 
@@ -35,6 +37,7 @@ class _AddPageState extends State<AddPage> {
   late final _title = TextEditingController(text: widget.entry?.title);
   late final _note = TextEditingController(text: widget.entry?.note);
   bool _picking = false;
+  bool _saving = false;
 
   @override
   void dispose() {
@@ -95,9 +98,20 @@ class _AddPageState extends State<AddPage> {
   }
 
   Future<void> _save() async {
+    if (_saving || _picking) return;
     final draft = _controller.draft(_title.text, _note.text);
     if (draft != null) {
-      Navigator.pop(context, draft);
+      setState(() => _saving = true);
+      try {
+        final saved = await widget.saveDraft(draft);
+        if (!mounted) return;
+        ScaffoldMessenger.of(context).hideCurrentSnackBar();
+        Navigator.of(context).pop(saved);
+      } catch (_) {
+        if (mounted) showStorageError(context);
+      } finally {
+        if (mounted) setState(() => _saving = false);
+      }
       return;
     }
     final strings = AppLocalizations.of(context)!;
@@ -120,7 +134,8 @@ class _AddPageState extends State<AddPage> {
     final strings = AppLocalizations.of(context)!;
     final hasPhoto =
         _controller.photoPath != null || _controller.newPhoto != null;
-    return Scaffold(
+    final busy = _picking || _saving;
+    final page = Scaffold(
       appBar: eduSnapAppBar(
         context,
         title: widget.entry == null ? strings.newEntry : strings.editEntry,
@@ -135,12 +150,14 @@ class _AddPageState extends State<AddPage> {
               children: [
                 TextFormField(
                   controller: _title,
+                  readOnly: _saving,
                   textCapitalization: TextCapitalization.sentences,
                   decoration: InputDecoration(labelText: strings.entryTitle),
                 ),
                 const SizedBox(height: 16),
                 TextFormField(
                   controller: _note,
+                  readOnly: _saving,
                   textCapitalization: TextCapitalization.sentences,
                   minLines: 3,
                   maxLines: 8,
@@ -160,7 +177,7 @@ class _AddPageState extends State<AddPage> {
                   spacing: 8,
                   children: [
                     TextButton.icon(
-                      onPressed: _picking ? null : _choosePhoto,
+                      onPressed: busy ? null : _choosePhoto,
                       icon: const Icon(Icons.add_a_photo_outlined),
                       label: Text(
                         hasPhoto ? strings.changePhoto : strings.addPhoto,
@@ -168,7 +185,7 @@ class _AddPageState extends State<AddPage> {
                     ),
                     if (hasPhoto)
                       TextButton(
-                        onPressed: _picking
+                        onPressed: busy
                             ? null
                             : () => setState(_controller.removePhoto),
                         child: Text(strings.removePhoto),
@@ -177,7 +194,7 @@ class _AddPageState extends State<AddPage> {
                 ),
                 const SizedBox(height: 16),
                 ElevatedButton(
-                  onPressed: _picking ? null : _save,
+                  onPressed: busy ? null : _save,
                   child: Text(strings.save),
                 ),
               ],
@@ -186,5 +203,6 @@ class _AddPageState extends State<AddPage> {
         ),
       ),
     );
+    return PopScope<JournalEntry>(canPop: !_saving, child: page);
   }
 }

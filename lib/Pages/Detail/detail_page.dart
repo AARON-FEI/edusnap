@@ -14,18 +14,15 @@ class DetailPage extends StatelessWidget {
   final DetailPageController controller;
 
   Future<void> _edit(BuildContext context, JournalEntry entry) async {
-    final draft = await Navigator.of(context).push<JournalDraft>(
+    await Navigator.of(context).push<JournalEntry>(
       MaterialPageRoute(
-        builder: (context) =>
-            AddPage(store: controller.journal.store, entry: entry),
+        builder: (context) => AddPage(
+          store: controller.journal.store,
+          saveDraft: controller.save,
+          entry: entry,
+        ),
       ),
     );
-    if (draft == null || !context.mounted) return;
-    try {
-      await controller.save(draft);
-    } catch (_) {
-      if (context.mounted) showStorageError(context);
-    }
   }
 
   @override

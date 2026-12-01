@@ -72,18 +72,15 @@ class _HomePageState extends State<HomePage> {
   }
 
   Future<void> _add({Uint8List? recoveredPhoto}) async {
-    final draft = await Navigator.of(context).push<JournalDraft>(
+    await Navigator.of(context).push<JournalEntry>(
       MaterialPageRoute(
-        builder: (context) =>
-            AddPage(store: _journal.store, recoveredPhoto: recoveredPhoto),
+        builder: (context) => AddPage(
+          store: _journal.store,
+          saveDraft: _journal.save,
+          recoveredPhoto: recoveredPhoto,
+        ),
       ),
     );
-    if (draft == null || !mounted) return;
-    try {
-      await _journal.save(draft);
-    } catch (_) {
-      if (mounted) showStorageError(context);
-    }
   }
 
   Future<void> _delete(JournalEntry entry) async {

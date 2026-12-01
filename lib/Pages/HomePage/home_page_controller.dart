@@ -35,8 +35,8 @@ class HomePageController extends ChangeNotifier {
     }
   }
 
-  Future<void> save(JournalDraft draft) async {
-    if (busy) return;
+  Future<JournalEntry> save(JournalDraft draft) async {
+    if (busy) throw StateError('A journal operation is in progress');
     busy = true;
     _refresh();
     final previous = find(draft.entry.id);
@@ -58,6 +58,7 @@ class HomePageController extends ChangeNotifier {
       if (previous?.photoPath != entry.photoPath) {
         await store.discardPhoto(previous?.photoPath);
       }
+      return entry;
     } catch (_) {
       await store.discardPhoto(newPath);
       rethrow;

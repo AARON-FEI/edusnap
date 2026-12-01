@@ -9,5 +9,5 @@ class DetailPageController {
 
   JournalEntry? get entry => journal.find(entryId);
 
-  Future<void> save(JournalDraft draft) => journal.save(draft);
+  Future<JournalEntry> save(JournalDraft draft) => journal.save(draft);
 }

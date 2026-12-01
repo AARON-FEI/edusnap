@@ -11,12 +11,14 @@ class _MemoryStore extends JournalStore {
   List<JournalEntry>? _entries;
   String? _locale;
   bool photosCleared = false;
+  bool rejectWrites = false;
 
   @override
   Future<List<JournalEntry>?> loadEntries() async => _entries;
 
   @override
   Future<void> saveEntries(List<JournalEntry> entries) async {
+    if (rejectWrites) throw StateError('Storage is unavailable');
     _entries = List.of(entries);
   }
 
@@ -96,6 +98,34 @@ void main() {
     await _tap(tester, find.text('Delete'));
     expect(find.text('Edited entry'), findsNothing);
     expect(find.byType(Dismissible), findsNWidgets(3));
+  });
+
+  testWidgets('Keeps the edit draft open when storage rejects the write', (
+    tester,
+  ) async {
+    final store = _MemoryStore();
+    await _start(tester, store);
+    await _tap(tester, find.text('Flutter workshop'));
+    await _tap(tester, find.byTooltip('Edit'));
+    await tester.enterText(find.byType(TextFormField).first, 'Keep this title');
+    await tester.enterText(find.byType(TextFormField).last, 'Keep this note');
+
+    store.rejectWrites = true;
+    await _tap(tester, find.text('Save'));
+    expect(find.text('Edit entry'), findsOneWidget);
+    expect(find.text('Keep this title'), findsOneWidget);
+    expect(find.text('Keep this note'), findsOneWidget);
+    expect(
+      find.textContaining('could not finish the storage operation'),
+      findsOneWidget,
+    );
+
+    store.rejectWrites = false;
+    await _tap(tester, find.text('Save'));
+    expect(find.text('Entry'), findsOneWidget);
+    expect(find.text('Keep this title'), findsOneWidget);
+    await _tap(tester, find.byTooltip('Back'));
+    expect(find.text('Keep this title'), findsOneWidget);
   });
 
   testWidgets('Persists language and clears storage after both confirmations', (
