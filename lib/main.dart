@@ -64,15 +64,20 @@ class _MyAppState extends State<MyApp> {
         localizationsDelegates: AppLocalizations.localizationsDelegates,
         supportedLocales: const [Locale('en'), traditionalChinese],
         navigatorObservers: [_duo],
-        builder: (context, child) => ListenableBuilder(
-          listenable: _duo,
-          child: child,
-          builder: (context, navigator) => DuoLayout(
-            railBackVisible: _duo.railBackVisible,
-            fullyOpen: _duo.fullyOpen,
-            child: navigator!,
-          ),
-        ),
+        builder: (context, child) {
+          _duo.updateBackLabel(
+            MaterialLocalizations.of(context).backButtonTooltip,
+          );
+          return ListenableBuilder(
+            listenable: _duo,
+            child: child,
+            builder: (context, navigator) => DuoLayout(
+              railBackVisible: _duo.railBackVisible,
+              fullyOpen: _duo.fullyOpen,
+              child: navigator!,
+            ),
+          );
+        },
         home: HomePage(controller: _journal, locale: _locale),
       ),
     );

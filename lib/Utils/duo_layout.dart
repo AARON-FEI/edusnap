@@ -47,9 +47,16 @@ class DuoLayoutController extends NavigatorObserver with ChangeNotifier {
   Route<dynamic>? _top;
   int _railRequest = 0;
   bool _disposed = false;
+  String _backLabel = 'Back';
 
   bool railBackVisible = false;
   bool fullyOpen = false;
+
+  void updateBackLabel(String label) {
+    if (_backLabel == label) return;
+    _backLabel = label;
+    _refreshRail();
+  }
 
   @override
   void didChangeTop(Route<dynamic> topRoute, Route<dynamic>? previousTopRoute) {
@@ -65,12 +72,12 @@ class DuoLayoutController extends NavigatorObserver with ChangeNotifier {
       final show = _top is PageRoute && _top?.isFirst == false;
       final status = await ItchiDuoRail.setItems([
         if (show)
-          const ItchiRailItem(
+          ItchiRailItem(
             id: ItchiRailItem.backId,
             systemImage: 'chevron.left',
             placement: ItchiRailPlacement.trailing,
             priority: ItchiRailPriority.high,
-            accessibilityLabel: 'Back',
+            accessibilityLabel: _backLabel,
           ),
       ]);
       if (_disposed || request != _railRequest) return;
