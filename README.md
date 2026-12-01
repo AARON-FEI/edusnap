@@ -4,12 +4,25 @@ EduSnap is an offline photo journal built for the Itchi Flutter workshop.
 
 ## Run locally
 
+Use Flutter 3.47 with Dart 3.13.7 or newer. `flutter doctor` checks which device toolchains are available on your machine.
+
 ```sh
 flutter pub get
 flutter run -d chrome
 ```
 
 `flutter pub get` installs the packages needed by the project. `flutter run -d chrome` builds and opens the browser preview. Use `flutter devices` to list targets and replace `chrome` with your device ID to run on Android or iOS.
+
+## Workshop checkpoints
+
+| Session | What to verify |
+| --- | --- |
+| L1 | Run the project from a clean clone. Find the separate model, page controllers and shared components under `lib/`. The workshop branch is `dev/aaron-fei`. |
+| L2 | Open an entry and edit it using the prefilled form. Confirm the detail and list both show the change. Try saving a blank title and swipe left on a card to delete it. |
+| L3 | Attach a photo, restart, and reopen the entry. Switch languages in Settings. Cancel the first clear attempt, then confirm twice and check that the storage display reads `0 KB`. |
+| L4 | Compare the app colors with `assets/icon.png`, reinstall to see the new launcher icon, check the version and build number, and try native Back and folding on an iPhone Duo. |
+
+Run `flutter test` to exercise the app behavior and `flutter analyze` to check the Dart code.
 
 ## Try the app
 
