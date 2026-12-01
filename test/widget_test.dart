@@ -145,6 +145,11 @@ void main() {
     expect(find.text('1 KB used'), findsOneWidget);
 
     await _tap(tester, find.text('Clear all entries and photos'));
+    await _tap(tester, find.text('Cancel'));
+    expect(store.photosCleared, isFalse);
+    expect(find.text('1 KB used'), findsOneWidget);
+
+    await _tap(tester, find.text('Clear all entries and photos'));
     await _tap(tester, find.text('Continue'));
     await _tap(tester, find.text('Cancel'));
     expect(store.photosCleared, isFalse);
