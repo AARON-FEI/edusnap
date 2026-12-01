@@ -22,6 +22,7 @@ final _colorScheme = ColorScheme.fromSeed(
 
 final eduSnapTheme = ThemeData(
   colorScheme: _colorScheme,
+  fontFamilyFallback: const ['Noto Sans TC'],
   scaffoldBackgroundColor: Color.alphaBlend(
     const Color(0xA6FFFFFF),
     _colorScheme.surface,

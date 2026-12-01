@@ -163,6 +163,11 @@ void main() {
     await _tap(tester, find.text('繁體中文').last);
     expect(find.text('設定'), findsOneWidget);
     expect(find.text('已使用 0 KB'), findsOneWidget);
+    final theme = Theme.of(tester.element(find.text('已使用 0 KB')));
+    expect(
+      theme.textTheme.bodyMedium?.fontFamilyFallback,
+      contains('Noto Sans TC'),
+    );
 
     await tester.pumpWidget(const SizedBox());
     await _start(tester, store);

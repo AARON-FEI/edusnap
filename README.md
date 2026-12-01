@@ -33,6 +33,8 @@ Run `flutter test` to exercise the app behavior and `flutter analyze` to check t
 
 Entries and the language preference are stored on the device. Android and iOS keep photo copies in the app's private storage. The browser preview keeps them in that browser's storage for the same site.
 
+Traditional Chinese text uses the bundled [Noto Sans TC](https://fonts.google.com/noto/specimen/Noto+Sans+TC) fallback. Its license is in `assets/fonts/NotoSansTC-OFL.txt`.
+
 ## Project structure
 
 - `lib/Models` defines the saved entry and form result.
